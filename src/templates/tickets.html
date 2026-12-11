@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Заявки — HelpDeskLite{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Заявки</h1>
+    <p class="muted">Всего в списке: {{ tickets|length }}</p>
+  </div>
+  <a class="button primary" href="{{ url_for('tickets.create_ticket') }}">Новая заявка</a>
+</div>
+
+<form class="filters" method="get" action="{{ url_for('tickets.list_tickets') }}">
+  <select name="status" aria-label="Фильтр по статусу">
+    <option value="">Все статусы</option>
+    {% for status in statuses %}
+    <option value="{{ status.value }}" {% if status.value == status_filter %}selected{% endif %}>{{ status_labels[status] }}</option>
+    {% endfor %}
+  </select>
+  <input type="search" name="search" value="{{ search }}" placeholder="Поиск по теме или описанию">
+  <button class="button" type="submit">Найти</button>
+  {% if status_filter or search %}
+  <a class="button ghost" href="{{ url_for('tickets.list_tickets') }}">Сбросить</a>
+  {% endif %}
+</form>
+
+{% if tickets %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>№</th>
+      <th>Тема</th>
+      <th>Категория</th>
+      <th>Приоритет</th>
+      <th>Статус</th>
+      <th>Обновлена</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for ticket in tickets %}
+    <tr>
+      <td class="mono">{{ ticket.id }}</td>
+      <td><a href="{{ url_for('tickets.show_ticket', ticket_id=ticket.id) }}">{{ ticket.subject }}</a></td>
+      <td>{{ ticket.category }}</td>
+      <td><span class="priority priority-{{ ticket.priority.value|lower }}">{{ ticket.priority_label }}</span></td>
+      <td><span class="status status-{{ ticket.status.value|lower }}">{{ ticket.status_label }}</span></td>
+      <td class="muted">{{ ticket.updated_at }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state">
+  <h2>Заявок пока нет</h2>
+  <p>Создайте первую заявку — она появится в этом списке.</p>
+  <a class="button primary" href="{{ url_for('tickets.create_ticket') }}">Создать заявку</a>
+</div>
+{% endif %}
+{% endblock %}

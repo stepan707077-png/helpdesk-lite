@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Пользователи — HelpDeskLite{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Пользователи</h1>
+    <p class="muted">Всего учётных записей: {{ users|length }}</p>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Создать пользователя</h2>
+  <form class="form-grid" method="post" action="{{ url_for('users.create_user') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Логин <input type="text" name="login" required></label>
+    <label>Имя <input type="text" name="name" required></label>
+    <label>E-mail <input type="email" name="email" required></label>
+    <label>Пароль <input type="password" name="password" required></label>
+    <label>Роль
+      <select name="role">
+        {% for role in roles %}
+        <option value="{{ role.value }}">{{ role_labels[role] }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="actions align-end">
+      <button class="button primary" type="submit">Создать</button>
+    </div>
+  </form>
+</section>
+
+<table class="table users-table">
+  <thead>
+    <tr><th>ID</th><th>Логин</th><th>Имя и e-mail</th><th>Роль</th><th>Статус</th><th>Действия</th></tr>
+  </thead>
+  <tbody>
+  {% for user in users %}
+    <tr>
+      <td class="mono">{{ user.id }}</td>
+      <td>{{ user.login }}</td>
+      <td>
+        <form class="stacked-form" method="post" action="{{ url_for('users.edit_user', user_id=user.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="text" name="name" value="{{ user.name }}" aria-label="Имя">
+          <input type="email" name="email" value="{{ user.email }}" aria-label="E-mail">
+          <button class="button small" type="submit">Сохранить</button>
+        </form>
+      </td>
+      <td>
+        <form class="inline-form" method="post" action="{{ url_for('users.change_role', user_id=user.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="role" aria-label="Роль">
+            {% for role in roles %}
+            <option value="{{ role.value }}" {% if role == user.role %}selected{% endif %}>{{ role_labels[role] }}</option>
+            {% endfor %}
+          </select>
+          <button class="button small" type="submit">Сменить</button>
+        </form>
+      </td>
+      <td>
+        <span class="status {{ 'status-resolved' if user.is_active else 'status-closed' }}">{{ 'Активен' if user.is_active else 'Заблокирован' }}</span>
+      </td>
+      <td>
+        <form method="post" action="{{ url_for('users.set_active', user_id=user.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="active" value="{{ '0' if user.is_active else '1' }}">
+          <button class="button small {{ 'danger' if user.is_active else '' }}" type="submit">{{ 'Заблокировать' if user.is_active else 'Разблокировать' }}</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+config/app.ini
+logs/
+.coverage
+htmlcov/
+.pytest_cache/
+presentation/demo_backup/*.mp4

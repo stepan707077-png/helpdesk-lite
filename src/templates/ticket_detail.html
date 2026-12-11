@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Заявка №{{ ticket.id }} — HelpDeskLite{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="breadcrumb"><a href="{{ url_for('tickets.list_tickets') }}">Заявки</a> / №{{ ticket.id }}</p>
+    <h1>{{ ticket.subject }}</h1>
+    <p>
+      <span class="status status-{{ ticket.status.value|lower }}">{{ ticket.status_label }}</span>
+      <span class="priority priority-{{ ticket.priority.value|lower }}">{{ ticket.priority_label }}</span>
+      <span class="muted">Категория: {{ ticket.category }}</span>
+    </p>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <section class="card">
+    <h2>Описание</h2>
+    <p class="pre-line">{{ ticket.description }}</p>
+    <dl class="meta">
+      <div><dt>Автор</dt><dd>{{ names.get(ticket.author_id, '—') }}</dd></div>
+      <div><dt>Исполнитель</dt><dd>{{ names.get(ticket.assignee_id, 'Не назначен') if ticket.assignee_id else 'Не назначен' }}</dd></div>
+      <div><dt>Создана</dt><dd>{{ ticket.created_at }}</dd></div>
+      <div><dt>Обновлена</dt><dd>{{ ticket.updated_at }}</dd></div>
+    </dl>
+  </section>
+
+  <aside class="card">
+    <h2>Действия</h2>
+    <div class="action-stack">
+      {% if actions.can_take %}
+      <form method="post" action="{{ url_for('tickets.take', ticket_id=ticket.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button primary wide" type="submit">Взять в работу</button>
+      </form>
+      {% endif %}
+      {% if actions.can_assign %}
+      <form method="post" action="{{ url_for('tickets.assign', ticket_id=ticket.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="assignee_id" aria-label="Исполнитель">
+          {% for person in staff %}
+          <option value="{{ person.id }}" {% if person.id == ticket.assignee_id %}selected{% endif %}>{{ person.name }}</option>
+          {% endfor %}
+        </select>
+        <button class="button" type="submit">Назначить</button>
+      </form>
+      {% endif %}
+      {% if actions.can_resolve %}
+      <form method="post" action="{{ url_for('tickets.resolve', ticket_id=ticket.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button success wide" type="submit">Решена</button>
+      </form>
+      {% endif %}
+      {% if actions.can_confirm %}
+      <form method="post" action="{{ url_for('tickets.confirm', ticket_id=ticket.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button success wide" type="submit">Подтвердить решение</button>
+      </form>
+      {% endif %}
+      {% if actions.can_return %}
+      <form method="post" action="{{ url_for('tickets.return_to_work', ticket_id=ticket.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button warning wide" type="submit">Вернуть в работу</button>
+      </form>
+      {% endif %}
+      {% if not actions.can_take and not actions.can_assign and not actions.can_resolve and not actions.can_confirm and not actions.can_return %}
+      <p class="muted">Действия по заявке недоступны.</p>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+
+<section class="card">
+  <h2>Комментарии</h2>
+  {% if comments %}
+    <ul class="comment-list">
+    {% for comment in comments %}
+      <li class="comment {% if comment.is_internal %}internal{% endif %}">
+        <div class="comment-head">
+          <strong>{{ names.get(comment.author_id, '—') }}</strong>
+          <span class="muted">{{ comment.created_at }}</span>
+          {% if comment.is_internal %}<span class="badge">Внутренняя заметка</span>{% endif %}
+        </div>
+        <p class="pre-line">{{ comment.text }}</p>
+      </li>
+    {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">Комментариев пока нет.</p>
+  {% endif %}
+
+  <form class="comment-form" method="post" action="{{ url_for('tickets.add_comment', ticket_id=ticket.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Новый комментарий
+      <textarea name="text" rows="4" maxlength="2000" placeholder="Уточните детали или опишите решение" required></textarea>
+    </label>
+    {% if actions.can_internal %}
+    <label class="checkbox">
+      <input type="checkbox" name="internal"> Внутренняя заметка (не видна клиенту)
+    </label>
+    {% endif %}
+    <button class="button primary" type="submit">Отправить</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>История изменений</h2>
+  {% if history %}
+  <ol class="history">
+    {% for entry in history %}
+    <li>
+      <span class="history-action">{{ entry.action }}</span>
+      <span class="muted">— {{ names.get(entry.actor_id, '—') }}, {{ entry.created_at }}</span>
+      {% if entry.old_value or entry.new_value %}
+      <div class="muted small">{{ entry.old_value or '—' }} → {{ entry.new_value or '—' }}</div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted">История пуста.</p>
+  {% endif %}
+</section>
+{% endblock %}

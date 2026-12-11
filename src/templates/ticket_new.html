@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Новая заявка — HelpDeskLite{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Новая заявка</h1>
+  <p class="muted">Опишите проблему — специалист поддержки получит заявку в очередь.</p>
+</div>
+<form class="card form-grid" method="post" action="{{ url_for('tickets.create_ticket') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="span-2">Тема
+    <input type="text" name="subject" value="{{ form.subject }}" maxlength="120" placeholder="Кратко сформулируйте проблему" required>
+  </label>
+  <label class="span-2">Описание
+    <textarea name="description" rows="7" maxlength="5000" placeholder="Что произошло, какие шаги приводят к ошибке, что ожидалось" required>{{ form.description }}</textarea>
+  </label>
+  <label>Категория
+    <select name="category">
+      {% for category in categories %}
+      <option value="{{ category }}" {% if category == form.category %}selected{% endif %}>{{ category }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Приоритет
+    <select name="priority">
+      {% for value, label in priorities %}
+      <option value="{{ value }}" {% if value == form.priority %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="span-2 actions">
+    <button class="button primary" type="submit">Создать</button>
+    <a class="button ghost" href="{{ url_for('tickets.list_tickets') }}">Отмена</a>
+  </div>
+</form>
+{% endblock %}
