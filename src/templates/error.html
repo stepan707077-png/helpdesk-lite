@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Ошибка {{ code }} — HelpDeskLite{% endblock %}
+{% block content %}
+<div class="error-card">
+  <div class="error-code">{{ code }}</div>
+  <h1>{{ message }}</h1>
+  <p class="muted">Если ошибка повторяется, передайте администратору время её возникновения — запись есть в журнале приложения.</p>
+  <div class="actions">
+    <a class="button primary" href="{{ url_for('index') }}">На главную</a>
+    <a class="button ghost" href="javascript:history.back()">Назад</a>
+  </div>
+</div>
+{% endblock %}
